@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bagan Kompetisi Domino — Ngopi Bareng Silaturahmi Komunitas</title>
+<style>
+  :root {
+    --bg-overlay: rgba(18, 11, 7, 0.78);
+    --card-bg: rgba(29, 18, 12, 0.88);
+    --card-border: rgba(217, 167, 96, 0.35);
+    --gold: #e6b973;
+    --gold-soft: #f5deb3;
+    --ivory: #fffaf0;
+    --muted: #cbb99d;
+    --accent-green: #2e7d32;
+    --accent-red: #c62828;
+    --accent-blue: #1565c0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ivory);
+    background-color: #160e09;
+    background-image: url("./background-turnamen.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--bg-overlay);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    letter-spacing: 0.4px;
+    color: var(--gold);
+  }
+
+  .brand p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .role-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .role-badge {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .role-badge.admin {
+    background: rgba(46, 125, 50, 0.35);
+    color: #b9f6ca;
+    border-color: #66bb6a;
+  }
+
+  .role-badge.user {
+    background: rgba(21, 101, 192, 0.35);
+    color: #bbdefb;
+    border-color: #64b5f6;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--card-border);
+    background: rgba(230, 185, 115, 0.16);
+    color: var(--gold-soft);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    background: rgba(230, 185, 115, 0.3);
+    transform: translateY(-1px);
+  }
+
+  button.primary {
+    background: #c88a32;
+    color: #160e09;
+    border-color: #e6b973;
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: #e6b973;
+  }
+
+  button.danger {
+    background: rgba(198, 40, 40, 0.32);
+    border-color: #ef5350;
+    color: #ffcdd2;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .notice-banner {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: rgba(21, 101, 192, 0.24);
+    border: 1px solid rgba(144, 202, 249, 0.45);
+    color: #e3f2fd;
+  }
+
+  .notice-banner.admin-mode {
+    background: rgba(46, 125, 50, 0.24);
+    border-color: rgba(165, 214, 167, 0.45);
+    color: #e8f5e9;
+  }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  nav.tabs button.tab-btn {
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    border-radius: 10px;
+  }
+
+  nav.tabs button.tab-btn.active {
+    background: var(--gold);
+    color: #160e09;
+    border-color: var(--gold-soft);
+    font-weight: 700;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 12px 16px;
+    border-radius: 12px;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    background: rgba(15, 9, 6, 0.85);
+    color: var(--ivory);
+    border: 1px solid rgba(230, 185, 115, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+
+  input[type="number"] {
+    width: 68px;
+    text-align: center;
+  }
+
+  .panel {
+    margin-top: 18px;
+    display: none;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  .grid-pools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  .pool-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    backdrop-filter: blur(6px);
+  }
+
+  .pool-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(230, 185, 115, 0.22);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pool-title {
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 1.02rem;
+  }
+
+  .pool-qual {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+  }
+
+  .qual-pill {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(230, 185, 115, 0.14);
+    border: 1px solid rgba(230, 185, 115, 0.3);
+  }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    margin-bottom: 7px;
+    font-size: 0.84rem;
+  }
+
+  .team-cell {
+    overflow: hidden;
+  }
+
+  .team-name {
+    font-weight: 600;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-garda {
+    font-size: 0.74rem;
+    color: var(--muted);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-cell.right {
+    text-align: right;
+  }
+
+  .vs-label {
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+
+  .bracket-section {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+
+  .bracket-section h2 {
+    margin: 0 0 12px;
+    font-size: 1.08rem;
+    color: var(--gold);
+  }
+
+  .bracket-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 12px;
+  }
+
+  .ko-card {
+    background: rgba(16, 10, 6, 0.85);
+    border: 1px solid rgba(230, 185, 115, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .ko-meta {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .podium-card {
+    background: rgba(230, 185, 115, 0.12);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .podium-rank {
+    font-size: 0.82rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .podium-team {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .podium-garda {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(230, 185, 115, 0.18);
+    text-align: left;
+  }
+
+  th {
+    color: var(--gold);
+    background: rgba(230, 185, 115, 0.1);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: #22140d;
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-card h3 {
+    margin: 0 0 10px;
+    color: var(--gold);
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+
+  .form-group input {
+    width: 100%;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <h1>BAGAN KOMPETISI DOMINO — NGOPI BARENG</h1>
+      <p>Silaturahmi Komunitas • 128 Pasangan • 32 Pool &amp; Bagan Gugur</p>
+    </div>
+    <div class="role-box">
+      <span id="roleBadge" class="role-badge user">👤 Mode: User (Hanya Lihat)</span>
+      <button type="button" id="openLoginBtn">🔑 Login Admin / Ganti Role</button>
+    </div>
+  </header>
+
+  <div id="accessBanner" class="notice-banner">
+    Anda sedang berada di <strong>Mode User (Penonton)</strong>. Anda dapat melihat seluruh bagan, pool, dan klasemen, namun tombol ubah skor, import peserta, simulasi, dan reset hanya aktif untuk <strong>Admin</strong>.
+  </div>
+
+  <nav class="tabs" aria-label="Navigasi Turnamen">
+    <button type="button" class="tab-btn active" data-tab="pools">Skema 32 Pool</button>
+    <button type="button" class="tab-btn" data-tab="bracket">Bagan Kompetisi</button>
+    <button type="button" class="tab-btn" data-tab="participants">Data Peserta &amp; Import</button>
+  </nav>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Cari pasangan, garda, pool, atau meja..." style="min-width: 240px; flex: 1;" />
+    <select id="poolFilter">
+      <option value="ALL">Semua Pool (1–32)</option>
+    </select>
+    <button type="button" id="simPoolsBtn" class="admin-only">⚡ Simulasi 32 Pool</button>
+    <button type="button" id="simKoBtn" class="admin-only">🏆 Simulasi Bagan Gugur</button>
+    <button type="button" id="resetAllBtn" class="danger admin-only">♻️ Reset Data</button>
+  </div>
+
+  <section id="tab-pools" class="panel active">
+    <div id="poolsGrid" class="grid-pools"></div>
+  </section>
+
+  <section id="tab-bracket" class="panel">
+    <div class="bracket-section">
+      <h2>Podium / Winner</h2>
+      <div id="podiumGrid" class="podium-grid"></div>
+    </div>
+    <div id="knockoutContainer"></div>
+  </section>
+
+  <section id="tab-participants" class="panel">
+    <div class="bracket-section admin-only" id="importSection">
+      <h2>Import Cepat dari Spreadsheet / CSV (128 Pasangan)</h2>
+      <p style="font-size: 0.86rem; color: var(--muted); margin-top: 0;">
+        Tempel baris data (pisahkan kolom dengan Tab, koma, atau titik koma): <code>No | Nama Pasangan | Garda/Utusan</code>
+      </p>
+      <textarea id="pasteArea" rows="6" style="width: 100%;" placeholder="1&#9;ANSAR / MOH MIRZA&#9;32 LPD MAIWA ENREKANG&#10;2&#9;KASRUDDIN / JUFRI&#9;32 LPD MAIWA ENREKANG"></textarea>
+      <div style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="applyPasteBtn" class="primary">Terapkan Data Peserta</button>
+        <button type="button" id="loadSampleBtn">Isi Contoh 128 Pasangan</button>
+      </div>
+    </div>
+
+    <div class="bracket-section">
+      <h2>Daftar Peserta (128 Pasangan)</h2>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Pool</th>
+              <th>Pasangan</th>
+              <th>Garda / Utusan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="participantsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+  <div class="modal-card">
+    <h3 id="loginModalTitle">Masuk Sebagai Admin atau User</h3>
+    <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0;">
+      User (Penonton) dapat melihat bagan tanpa mengubah data. Admin dapat mengelola skor dan peserta.
+    </p>
+    <div style="margin-bottom: 14px;">
+      <button type="button" id="switchToUserBtn" style="width: 100%;">👁️ Masuk Sebagai User (Hanya Lihat)</button>
+    </div>
+    <hr style="border: none; border-top: 1px solid rgba(230, 185, 115, 0.25); margin: 12px 0;" />
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label for="adminUserInput">Username Admin</label>
+        <input type="text" id="adminUserInput" value="admin" required />
+      </div>
+      <div class="form-group">
+        <label for="adminPassInput">Password Admin</label>
+        <input type="password" id="adminPassInput" placeholder="Masukkan password admin" required />
+      </div>
+      <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;">
+        Password awal default: <code>ngopi123</code> (dapat diganti setelah masuk Admin).
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="closeLoginBtn">Batal</button>
+        <button type="submit" class="primary">Login Admin</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "domino_ngopi_bareng_v1";
+  const ROLE_KEY = "domino_ngopi_bareng_role";
+  const PASS_KEY = "domino_ngopi_bareng_admin_pass";
+
+  function defaultParticipants() {
+    const sampleNames = [
+      ["ANSAR / MOH MIRZA", "32 LPD MAIWA ENREKANG"],
+      ["KASRUDDIN / JUFRI", "32 LPD MAIWA ENREKANG"],
+      ["M ADIL / ABDUL SALIM", "32 LPD MAIWA ENREKANG"],
+      ["MUH ADINAN / JAMAL", "32 LPD MAIWA ENREKANG"],
+      ["A MUH ADNAN / LANDO", "32 LPD MAIWA ENREKANG"],
+      ["JUMADI L / KAHARUDDIN", "32 LPD MAIWA ENREKANG"],
+      ["NAJAMUDDIN / MAWARDI", "32 LPD MAIWA ENREKANG"],
+      ["JAMUDDIN / SAIRUL", "AKL LAMPIA 11"],
+      ["MUKMIN / SUAIB SUPU", "AKL LAMPIA 12"],
+      ["HASRI / EMIR", "WAJO 1"],
+      ["KAMALUDDIN S.PD / HUSNI", "ALIF SHAKIL 11"],
+      ["RONI / BIMAS NUR", "WAJO 2"],
+      ["KAMARUDDIN / HUSAIN", "ALIF SHAKIL 12"]
+    ];
+    const list = [];
+    for (let i = 0; i < 128; i++) {
+      const base = sampleNames[i % sampleNames.length];
+      list.push({
+        id: i + 1,
+        no: i + 1,
+        pair: i < sampleNames.length ? base[0] : `PASANGAN ${i + 1}`,
+        garda: i < sampleNames.length ? base[1] : `GARDA ${((i % 16) + 1)}`
+      });
+    }
+    return list;
+  }
+
+  function createInitialState() {
+    const participants = defaultParticipants();
+    const pools = [];
+    for (let p = 0; p < 32; p++) {
+      const poolNum = p + 1;
+      const teams = [
+        participants[p * 4],
+        participants[p * 4 + 1],
+        participants[p * 4 + 2],
+        participants[p * 4 + 3]
+      ];
+      pools.push({
+        pool: poolNum,
+        meja: poolNum,
+        teams,
+        matches: [
+          { id: `P${poolNum}-M1A`, label: "Match 1A", aIdx: 0, bIdx: 2, scoreA: "", scoreB: "" },
+          { id: `P${poolNum}-M1B`, label: "Match 1B", aIdx: 1, bIdx: 3, scoreA: "", scoreB: "" },
+          { id: `P${poolNum}-M2`, label: "Match 2", aIdx: 0, bIdx: 1, scoreA: "", scoreB: "" },
+          { id: `P${poolNum}-M3`, label: "Match 3", aIdx: 2, bIdx: 3, scoreA: "", scoreB: "" }
+        ]
+      });
+    }
+    return {
+      participants,
+      pools,
+      knockoutScores: {}
+    };
+  }
+
+  let state = loadState();
+  let currentRole = localStorage.getItem(ROLE_KEY) === "admin" ? "admin" : "user";
+
+  function getAdminPass() {
+    return localStorage.getItem(PASS_KEY) || "ngopi123";
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {
+      console.error(e);
+    }
+    return createInitialState();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function isAdmin() {
+    return currentRole === "admin";
+  }
+
+  function evaluatePool(poolObj) {
+    const stats = poolObj.teams.map((t, idx) => ({
+      idx,
+      team: t,
+      wins: 0,
+      losses: 0,
+      pointsFor: 0,
+      pointsAgainst: 0
+    }));
+
+    poolObj.matches.forEach((m) => {
+      const sa = Number(m.scoreA);
+      const sb = Number(m.scoreB);
+      if (m.scoreA !== "" && m.scoreB !== "" && !Number.isNaN(sa) && !Number.isNaN(sb)) {
+        stats[m.aIdx].pointsFor += sa;
+        stats[m.aIdx].pointsAgainst += sb;
+        stats[m.bIdx].pointsFor += sb;
+        stats[m.bIdx].pointsAgainst += sa;
+        if (sa > sb) {
+          stats[m.aIdx].wins += 1;
+          stats[m.bIdx].losses += 1;
+        } else if (sb > sa) {
+          stats[m.bIdx].wins += 1;
+          stats[m.aIdx].losses += 1;
+        }
+      }
+    });
+
+    const ranked = [...stats].sort((x, y) => {
+      if (y.wins !== x.wins) return y.wins - x.wins;
+      const diffY = y.pointsFor - y.pointsAgainst;
+      const diffX = x.pointsFor - x.pointsAgainst;
+      if (diffY !== diffX) return diffY - diffX;
+      return y.pointsFor - x.pointsFor;
+    });
+
+    return {
+      stats,
+      jp: ranked[0]?.team || null,
+      ru: ranked[1]?.team || null
+    };
+  }
+
+  function buildCrossMatches() {
+    const poolEvaluations = {};
+    state.pools.forEach((p) => {
+      poolEvaluations[p.pool] = evaluatePool(p);
+    });
+
+    const round4 = [];
+    for (let i = 1; i <= 16; i++) {
+      const partnerPool = i + 16;
+      const jpA = poolEvaluations[i]?.jp || { pair: `JP POOL ${i}`, garda: `POOL ${i}` };
+      const ruB = poolEvaluations[partnerPool]?.ru || { pair: `RU POOL ${partnerPool}`, garda: `POOL ${partnerPool}` };
+      round4.push({
+        id: `M4-${i}`,
+        round: "Match 4 (64 Besar)",
+        meja: i,
+        title: `JP POOL ${i} vs RU POOL ${partnerPool}`,
+        teamA: jpA,
+        teamB: ruB
+      });
+
+      const jpB = poolEvaluations[partnerPool]?.jp || { pair: `JP POOL ${partnerPool}`, garda: `POOL ${partnerPool}` };
+      const ruA = poolEvaluations[i]?.ru || { pair: `RU POOL ${i}`, garda: `POOL ${i}` };
+      round4.push({
+        id: `M4-${i + 16}`,
+        round: "Match 4 (64 Besar)",
+        meja: i + 16,
+        title: `JP POOL ${partnerPool} vs RU POOL ${i}`,
+        teamA: jpB,
+        teamB: ruA
+      });
+    }
+
+    function nextRound(prevMatches, roundLabel, prefix) {
+      const list = [];
+      for (let idx = 0; idx < prevMatches.length; idx += 2) {
+        const m1 = prevMatches[idx];
+        const m2 = prevMatches[idx + 1];
+        const w1 = getMatchWinner(m1);
+        const w2 = getMatchWinner(m2);
+        list.push({
+          id: `${prefix}-${idx / 2 + 1}`,
+          round: roundLabel,
+          meja: idx / 2 + 1,
+          title: `Laga #${idx / 2 + 1}`,
+          teamA: w1 || { pair: `Pemenang ${m1.id}`, garda: "Menunggu Hasil" },
+          teamB: w2 || { pair: `Pemenang ${m2.id}`, garda: "Menunggu Hasil" },
+          readyA: Boolean(w1),
+          readyB: Boolean(w2)
+        });
+      }
+      return list;
+    }
+
+    function getMatchWinner(matchObj) {
+      const sc = state.knockoutScores[matchObj.id];
+      if (!sc || sc.a === "" || sc.b === "") return null;
+      const a = Number(sc.a);
+      const b = Number(sc.b);
+      if (Number.isNaN(a) || Number.isNaN(b) || a === b) return null;
+      return a > b ? matchObj.teamA : matchObj.teamB;
+    }
+
+    function getMatchLoser(matchObj) {
+      const sc = state.knockoutScores[matchObj.id];
+      if (!sc || sc.a === "" || sc.b === "") return null;
+      const a = Number(sc.a);
+      const b = Number(sc.b);
+      if (Number.isNaN(a) || Number.isNaN(b) || a === b) return null;
+      return a > b ? matchObj.teamB : matchObj.teamA;
+    }
+
+    const round5 = nextRound(round4, "Match 5 (32 Besar)", "M5");
+    const round6 = nextRound(round5, "Match 6 (16 Besar)", "M6");
+    const round7 = nextRound(round6, "Match 7 (8 Besar)", "M7");
+    const round8 = nextRound(round7, "Match 8 (Semifinal)", "M8");
+    const round9 = nextRound(round8, "Match 9 (Grand Final)", "M9");
+
+    const finalMatch = round9[0];
+    const semiMatches = round8;
+    const juara1 = getMatchWinner(finalMatch);
+    const juara2 = getMatchLoser(finalMatch);
+    const harapan1 = semiMatches[0] ? getMatchLoser(semiMatches[0]) : null;
+    const harapan2 = semiMatches[1] ? getMatchLoser(semiMatches[1]) : null;
+
+    return {
+      rounds: [round4, round5, round6, round7, round8, round9],
+      podium: [
+        { rank: "Peringkat 1 (JP)", team: juara1 },
+        { rank: "Peringkat 2 (RU)", team: juara2 },
+        { rank: "Harapan 1", team: harapan1 },
+        { rank: "Harapan 2", team: harapan2 }
+      ]
+    };
+  }
+
+  function applyRoleUI() {
+    const badge = document.getElementById("roleBadge");
+    const banner = document.getElementById("accessBanner");
+    if (isAdmin()) {
+      badge.textContent = "🛡️ Mode: Admin (Bisa Mengubah)";
+      badge.className = "role-badge admin";
+      banner.textContent = "Anda masuk sebagai Admin. Perubahan skor, import peserta, simulasi, dan reset akan langsung tersimpan.";
+      banner.className = "notice-banner admin-mode";
+    } else {
+      badge.textContent = "👤 Mode: User (Hanya Lihat)";
+      badge.className = "role-badge user";
+      banner.textContent = "Anda sedang berada di Mode User (Penonton). Tampilan bagan & klasemen bersifat lihat saja (read-only).";
+      banner.className = "notice-banner";
+    }
+
+    document.querySelectorAll(".admin-only").forEach((el) => {
+      el.style.display = isAdmin() ? "" : "none";
+    });
+  }
+
+  function renderPools() {
+    const grid = document.getElementById("poolsGrid");
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const selectedPool = document.getElementById("poolFilter").value;
+    grid.innerHTML = "";
+
+    const filtered = state.pools.filter((p) => {
+      if (selectedPool !== "ALL" && Number(selectedPool) !== p.pool) return false;
+      if (!query) return true;
+      const inPool = `pool ${p.pool}`.includes(query) || `meja ${p.meja}`.includes(query);
+      const inTeams = p.teams.some((t) =>
+        `${t.pair} ${t.garda}`.toLowerCase().includes(query)
+      );
+      return inPool || inTeams;
+    });
+
+    filtered.forEach((poolObj) => {
+      const evalRes = evaluatePool(poolObj);
+      const card = document.createElement("div");
+      card.className = "pool-card";
+
+      const matchesHtml = poolObj.matches.map((m, mIdx) => {
+        const tA = poolObj.teams[m.aIdx];
+        const tB = poolObj.teams[m.bIdx];
+        const disabledAttr = isAdmin() ? "" : "disabled";
+        return `
+          <div class="match-row">
+            <div class="team-cell">
+              <span class="team-name" title="${tA.pair}">${tA.pair}</span>
+              <span class="team-garda">${tA.garda}</span>
+            </div>
+            <input type="number" min="0" value="${m.scoreA}" ${disabledAttr}
+              data-pool-idx="${poolObj.pool - 1}" data-match-idx="${mIdx}" data-side="scoreA" aria-label="Skor Kandang ${m.label}" />
+            <span class="vs-label">${m.label}<br/>VS</span>
+            <input type="number" min="0" value="${m.scoreB}" ${disabledAttr}
+              data-pool-idx="${poolObj.pool - 1}" data-match-idx="${mIdx}" data-side="scoreB" aria-label="Skor Tandang ${m.label}" />
+            <div class="team-cell right">
+              <span class="team-name" title="${tB.pair}">${tB.pair}</span>
+              <span class="team-garda">${tB.garda}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="pool-header">
+          <span class="pool-title">POOL ${poolObj.pool} • MEJA ${poolObj.meja}</span>
+          <span style="font-size: 0.78rem; color: var(--muted);">${isAdmin() ? "✏️ Edit Aktif" : "🔒 Lihat"}</span>
+        </div>
+        ${matchesHtml}
+        <div class="pool-qual">
+          <span class="qual-pill"><strong>JP Pool ${poolObj.pool}:</strong> ${evalRes.jp ? evalRes.jp.pair : "-"}</span>
+          <span class="qual-pill"><strong>RU Pool ${poolObj.pool}:</strong> ${evalRes.ru ? evalRes.ru.pair : "-"}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('input[type="number"]').forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        if (!isAdmin()) return;
+        const pIdx = Number(e.target.dataset.poolIdx);
+        const mIdx = Number(e.target.dataset.matchIdx);
+        const side = e.target.dataset.side;
+        state.pools[pIdx].matches[mIdx][side] = e.target.value === "" ? "" : Math.max(0, Number(e.target.value));
+        saveState();
+        renderPools();
+        renderBracket();
+      });
+    });
+  }
+
+  function renderBracket() {
+    const data = buildCrossMatches();
+    const podiumEl = document.getElementById("podiumGrid");
+    podiumEl.innerHTML = data.podium.map((item) => `
+      <div class="podium-card">
+        <div class="podium-rank">${item.rank}</div>
+        <div class="podium-team">${item.team ? item.team.pair : "Belum ditentukan"}</div>
+        <div class="podium-garda">${item.team ? item.team.garda : "-"}</div>
+      </div>
+    `).join("");
+
+    const koContainer = document.getElementById("knockoutContainer");
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    koContainer.innerHTML = "";
+
+    data.rounds.forEach((roundMatches) => {
+      const visibleMatches = roundMatches.filter((m) => {
+        if (!query) return true;
+        return `${m.title} ${m.teamA.pair} ${m.teamA.garda} ${m.teamB.pair} ${m.teamB.garda}`
+          .toLowerCase()
+          .includes(query);
+      });
+      if (visibleMatches.length === 0) return;
+
+      const sec = document.createElement("div");
+      sec.className = "bracket-section";
+      sec.innerHTML = `<h2>${roundMatches[0].round}</h2><div class="bracket-grid"></div>`;
+      const g = sec.querySelector(".bracket-grid");
+
+      visibleMatches.forEach((m) => {
+        const sc = state.knockoutScores[m.id] || { a: "", b: "" };
+        const disabledAttr = isAdmin() ? "" : "disabled";
+        const card = document.createElement("div");
+        card.className = "ko-card";
+        card.innerHTML = `
+          <div class="ko-meta">
+            <span>Meja ${m.meja} • ${m.title}</span>
+            <span>${isAdmin() ? "✏️" : "🔒"}</span>
+          </div>
+          <div class="match-row" style="margin-bottom: 0;">
+            <div class="team-cell">
+              <span class="team-name" title="${m.teamA.pair}">${m.teamA.pair}</span>
+              <span class="team-garda">${m.teamA.garda}</span>
+            </div>
+            <input type="number" min="0" value="${sc.a}" ${disabledAttr} data-ko-id="${m.id}" data-ko-side="a" />
+            <span class="vs-label">VS</span>
+            <input type="number" min="0" value="${sc.b}" ${disabledAttr} data-ko-id="${m.id}" data-ko-side="b" />
+            <div class="team-cell right">
+              <span class="team-name" title="${m.teamB.pair}">${m.teamB.pair}</span>
+              <span class="team-garda">${m.teamB.garda}</span>
+            </div>
+          </div>
+        `;
+        g.appendChild(card);
+      });
+
+      koContainer.appendChild(sec);
+    });
+
+    koContainer.querySelectorAll('input[type="number"]').forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        if (!isAdmin()) return;
+        const id = e.target.dataset.koId;
+        const side = e.target.dataset.koSide;
+        if (!state.knockoutScores[id]) state.knockoutScores[id] = { a: "", b: "" };
+        state.knockoutScores[id][side] = e.target.value === "" ? "" : Math.max(0, Number(e.target.value));
+        saveState();
+        renderBracket();
+      });
+    });
+  }
+
+  function renderParticipants() {
+    const tbody = document.getElementById("participantsBody");
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const selectedPool = document.getElementById("poolFilter").value;
+    tbody.innerHTML = "";
+
+    state.participants.forEach((p, idx) => {
+      const poolNum = Math.floor(idx / 4) + 1;
+      if (selectedPool !== "ALL" && Number(selectedPool) !== poolNum) return;
+      if (query && !`${p.no} ${p.pair} ${p.garda} pool ${poolNum}`.toLowerCase().includes(query)) return;
+
+      const tr = document.createElement("tr");
+      if (isAdmin()) {
+        tr.innerHTML = `
+          <td>${p.no}</td>
+          <td>Pool ${poolNum}</td>
+          <td><input type="text" value="${p.pair}" data-p-idx="${idx}" data-field="pair" style="width: 100%;" /></td>
+          <td><input type="text" value="${p.garda}" data-p-idx="${idx}" data-field="garda" style="width: 100%;" /></td>
+          <td><span style="color: #a5d6a7; font-size: 0.8rem;">Dapat diubah</span></td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td>${p.no}</td>
+          <td>Pool ${poolNum}</td>
+          <td>${p.pair}</td>
+          <td>${p.garda}</td>
+          <td><span style="color: var(--muted); font-size: 0.8rem;">🔒 Lihat saja</span></td>
+        `;
+      }
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("input[type='text']").forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        if (!isAdmin()) return;
+        const idx = Number(e.target.dataset.pIdx);
+        const field = e.target.dataset.field;
+        state.participants[idx][field] = e.target.value.trim() || state.participants[idx][field];
+        const poolIdx = Math.floor(idx / 4);
+        const slotIdx = idx % 4;
+        state.pools[poolIdx].teams[slotIdx] = { ...state.participants[idx] };
+        saveState();
+        renderPools();
+        renderBracket();
+      });
+    });
+  }
+
+  function initPoolFilter() {
+    const sel = document.getElementById("poolFilter");
+    for (let i = 1; i <= 32; i++) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `Pool ${i} (Meja ${i})`;
+      sel.appendChild(opt);
+    }
+  }
+
+  function renderAll() {
+    applyRoleUI();
+    renderPools();
+    renderBracket();
+    renderParticipants();
+  }
+
+  // Tab navigation
+  document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("section.panel").forEach((sec) => sec.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+  document.getElementById("searchInput").addEventListener("input", () => {
+    renderPools();
+    renderBracket();
+    renderParticipants();
+  });
+
+  document.getElementById("poolFilter").addEventListener("change", () => {
+    renderPools();
+    renderParticipants();
+  });
+
+  // Role & Login Modal
+  const loginModal = document.getElementById("loginModal");
+  document.getElementById("openLoginBtn").addEventListener("click", () => {
+    loginModal.classList.add("open");
+  });
+  document.getElementById("closeLoginBtn").addEventListener("click", () => {
+    loginModal.classList.remove("open");
+  });
+  document.getElementById("switchToUserBtn").addEventListener("click", () => {
+    currentRole = "user";
+    localStorage.setItem(ROLE_KEY, "user");
+    loginModal.classList.remove("open");
+    renderAll();
+  });
+  document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const userVal = document.getElementById("adminUserInput").value.trim().toLowerCase();
+    const passVal = document.getElementById("adminPassInput").value;
+    if (userVal === "admin" && passVal === getAdminPass()) {
+      currentRole = "admin";
+      localStorage.setItem(ROLE_KEY, "admin");
+      document.getElementById("adminPassInput").value = "";
+      loginModal.classList.remove("open");
+      renderAll();
+    } else {
+      alert("Username atau password Admin salah.");
+    }
+  });
+
+  // Admin actions
+  document.getElementById("simPoolsBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    state.pools.forEach((p) => {
+      p.matches.forEach((m, idx) => {
+        const baseA = 20 + ((p.pool + idx) % 10);
+        const baseB = 15 + ((p.pool * 3 + idx * 2) % 12);
+        m.scoreA = baseA === baseB ? baseA + 2 : baseA;
+        m.scoreB = baseA === baseB ? baseB : baseB;
+      });
+    });
+    saveState();
+    renderPools();
+    renderBracket();
+  });
+
+  document.getElementById("simKoBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    const data = buildCrossMatches();
+    data.rounds.forEach((roundList, rIdx) => {
+      roundList.forEach((m, mIdx) => {
+        state.knockoutScores[m.id] = {
+          a: 25 + ((rIdx + mIdx) % 6),
+          b: 18 + ((rIdx * 2 + mIdx) % 5)
+        };
+      });
+    });
+    saveState();
+    renderBracket();
+  });
+
+  document.getElementById("resetAllBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    if (confirm("Reset semua skor pool, bagan gugur, dan data peserta ke awal?")) {
+      state = createInitialState();
+      saveState();
+      renderAll();
+    }
+  });
+
+  document.getElementById("loadSampleBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    state.participants = defaultParticipants();
+    state.pools.forEach((p, pIdx) => {
+      p.teams = [
+        state.participants[pIdx * 4],
+        state.participants[pIdx * 4 + 1],
+        state.participants[pIdx * 4 + 2],
+        state.participants[pIdx * 4 + 3]
+      ];
+    });
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("applyPasteBtn").addEventListener("click", () => {
+    if (!isAdmin()) return;
+    const lines = document.getElementById("pasteArea").value
+      .split(/?
+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+
+    const updated = defaultParticipants();
+    lines.slice(0, 128).forEach((line, idx) => {
+      const parts = line.split(/	|,|;/).map((s) => s.trim());
+      updated[idx] = {
+        id: idx + 1,
+        no: Number(parts[0]) || idx + 1,
+        pair: parts[1] || `PASANGAN ${idx + 1}`,
+        garda: parts[2] || "-"
+      };
+    });
+
+    state.participants = updated;
+    state.pools.forEach((p, pIdx) => {
+      p.teams = [
+        state.participants[pIdx * 4],
+        state.participants[pIdx * 4 + 1],
+        state.participants[pIdx * 4 + 2],
+        state.participants[pIdx * 4 + 3]
+      ];
+    });
+    saveState();
+    renderAll();
+  });
+
+  initPoolFilter();
+  renderAll();
+})();
+</script>
+</body>
+</html>
